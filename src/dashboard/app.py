@@ -69,6 +69,7 @@ def get_forecast(product, pincode, weather, days):
     """Call FastAPI to get forecasts for the next N days."""
     forecasts = []
     today = date.today()
+    headers = {"X-API-Key": os.getenv("API_KEY", "smartstock_secret_key_2026")}
 
     for i in range(1, days + 1):
         forecast_date = today + timedelta(days=i)
@@ -80,7 +81,7 @@ def get_forecast(product, pincode, weather, days):
             "sales_lag_7d": None,
         }
         try:
-            r = requests.post(f"{API_URL}/predict", json=payload, timeout=3)
+            r = requests.post(f"{API_URL}/predict", json=payload, headers=headers, timeout=3)
             if r.status_code == 200:
                 data = r.json()
                 forecasts.append({
