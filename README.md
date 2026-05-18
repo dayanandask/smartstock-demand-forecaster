@@ -219,7 +219,7 @@ Response:
 
 ---
 
-## 💡 Interview Answer
+## 💡 Overview / Summary
 
 > "I developed **SmartStock AI**, an end-to-end MLOps platform that predicts hyperlocal retail demand at the SKU and pin-code level. It ingests historical sales, weather, and holiday data, engineers time-series features like lag windows and rolling statistics, and compares XGBoost, Prophet, and NeuralProphet — tracking all experiments with MLflow. The best model is served via a FastAPI endpoint, visualised in a Streamlit dashboard for store managers, containerised with Docker, and continuously monitored with Evidently AI — which triggers automatic retraining when data drift is detected."
 
