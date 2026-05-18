@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+venv/
+.env
+*.log
+mlruns/
+models/
+data/raw/
+data/processed/
+monitoring_reports/
+.ipynb_checkpoints/
+.DS_Store
