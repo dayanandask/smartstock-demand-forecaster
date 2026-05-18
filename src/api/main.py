@@ -4,7 +4,8 @@ src/api/main.py
 FastAPI production application serving real-time SKU demand predictions.
 """
 
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, status, Security, Depends
+from fastapi.security.api_key import APIKeyHeader
 from pydantic import BaseModel
 from typing import List, Optional
 import os
@@ -18,6 +19,19 @@ app = FastAPI(
     description="Serves SKU-level pin-code demand predictions.",
     version="1.0.0"
 )
+
+# --- Authentication Configuration ---
+API_KEY_NAME = "X-API-Key"
+API_KEY = os.getenv("API_KEY", "smartstock_secret_key_2026")
+api_key_header = APIKeyHeader(name=API_KEY_NAME, auto_error=False)
+
+def get_api_key(header_value: str = Security(api_key_header)):
+    if header_value == API_KEY:
+        return header_value
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid or missing X-API-Key header"
+    )
 
 MODEL_PATH = "models/xgboost_best.json"
 FEATURES_PATH = "data/processed/sales_features.csv"
@@ -196,7 +210,7 @@ def read_root():
     return {"status": "ok", "app": "hyperlocal-demand-forecasting"}
 
 @app.post("/predict")
-def predict(req: PredictRequest):
+def predict(req: PredictRequest, api_key: str = Depends(get_api_key)):
     global model, model_loaded
     if not model_loaded or model is None:
         # Dynamically attempt reload in case training finished in background
@@ -236,7 +250,7 @@ def predict(req: PredictRequest):
         )
 
 @app.post("/predict/batch")
-def predict_batch(req: BatchPredictRequest):
+def predict_batch(req: BatchPredictRequest, api_key: str = Depends(get_api_key)):
     global model, model_loaded
     if not model_loaded or model is None:
         load_assets()
